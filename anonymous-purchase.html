@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anonymous Purchase</title>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #17171a;
+    --surface-2: #1f1f23;
+    --border: #2a2a2f;
+    --accent: #7f77dd;
+    --accent-dark: #534ab7;
+    --text: #e8e8ea;
+    --text-muted: #8a8a92;
+    --text-faint: #55555d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 28px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, #131315 0%, #0d0d0f 100%);
+  }
+
+  header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+
+  header h1 span {
+    color: var(--accent);
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  nav button {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  nav button:hover {
+    border-color: var(--accent-dark);
+    color: var(--text);
+  }
+
+  nav button.active {
+    background: var(--accent-dark);
+    color: #fff;
+    border-color: var(--accent-dark);
+  }
+
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease;
+  }
+
+  .card:hover {
+    border-color: var(--accent-dark);
+  }
+
+  .card.featured {
+    border: 1px solid var(--accent);
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(127, 119, 221, 0.15);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .price {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .buy-btn {
+    background: var(--accent-dark);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .buy-btn:hover {
+    background: var(--accent);
+  }
+
+  .soon {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-faint);
+  }
+
+  .soon .icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .soon-title {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .soon-desc {
+    font-size: 13px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-faint);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 360px;
+    width: 100%;
+  }
+
+  .modal h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .modal-close {
+    background: var(--accent-dark);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Anonymous <span>Purchase</span></h1>
+  <p>Услуги по оптимизации компьютеров</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="optimization">Оптимизация ПК</button>
+  <button data-tab="numbers">Номера</button>
+  <button data-tab="soon2">Скоро</button>
+  <button data-tab="soon3">Скоро</button>
+</nav>
+
+<main>
+
+  <div class="tab-content active" id="optimization">
+
+    <div class="card">
+      <div class="card-title">Удалённая оптимизация</div>
+      <div class="card-desc">Настройка и ускорение системы через удалённый доступ.</div>
+      <div class="card-footer">
+        <span class="price">от 1500 ₽</span>
+        <button class="buy-btn" onclick="openModal('Удалённая оптимизация')">Заказать</button>
+      </div>
+    </div>
+
+    <div class="card featured">
+      <span class="badge">Популярно</span>
+      <div class="card-title">Полная оптимизация</div>
+      <div class="card-desc">Глубокая чистка системы, настройка автозагрузки, реестра и служб.</div>
+      <div class="card-footer">
+        <span class="price">от 3000 ₽</span>
+        <button class="buy-btn" onclick="openModal('Полная оптимизация')">Заказать</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Малая оптимизация</div>
+      <div class="card-desc">Базовая чистка мусора и ускорение работы системы.</div>
+      <div class="card-footer">
+        <span class="price">от 800 ₽</span>
+        <button class="buy-btn" onclick="openModal('Малая оптимизация')">Заказать</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tab-content" id="numbers">
+    <div class="soon">
+      <div class="icon">＋</div>
+      <div class="soon-title">Раздел в разработке</div>
+      <div class="soon-desc">Скоро здесь появятся услуги, доступные к продаже.</div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="soon2">
+    <div class="soon">
+      <div class="icon">◆</div>
+      <div class="soon-title">Скоро</div>
+      <div class="soon-desc">Раздел находится в разработке.</div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="soon3">
+    <div class="soon">
+      <div class="icon">◆</div>
+      <div class="soon-title">Скоро</div>
+      <div class="soon-desc">Раздел находится в разработке.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Anonymous Purchase © 2026
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Заказ</h3>
+    <p>Заявка принята. С вами свяжутся для уточнения деталей.</p>
+    <button class="modal-close" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('nav button');
+  const contents = document.querySelectorAll('.tab-content');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  function openModal(product) {
+    document.getElementById('modalTitle').textContent = product;
+    document.getElementById('modalOverlay').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+</script>
+
+</body>
+</html>
